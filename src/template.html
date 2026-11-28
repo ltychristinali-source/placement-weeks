@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Placement Weeks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Direction: a trainee teacher's marking book. Cool paper, navy ink, red pen, one highlighter. */
+:root{
+  --paper:#f3f6f5; --card:#ffffff; --ink:#16243a; --ink2:#52627a; --rule:#d3dce1;
+  --pen:#c3352b; --hi:#dff04a; --hi-ink:#1a2200; --blue:#2a5cb0; --good:#1b7a45; --bad:#c3352b; --warn:#8f6200;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif; --body:'Public Sans','Segoe UI',system-ui,sans-serif; --hand:'Caveat','Bradley Hand',cursive;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0f171c; --card:#16212a; --ink:#e8f0ec; --ink2:#9fb0b8; --rule:#2b3a44;
+    --pen:#ff8274; --hi:#d9ee52; --hi-ink:#1a2200; --blue:#8db4ff; --good:#6fd39a; --bad:#ff8274; --warn:#e6b84d; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0f171c; --card:#16212a; --ink:#e8f0ec; --ink2:#9fb0b8; --rule:#2b3a44;
+  --pen:#ff8274; --hi:#d9ee52; --hi-ink:#1a2200; --blue:#8db4ff; --good:#6fd39a; --bad:#ff8274; --warn:#e6b84d; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,color-mix(in srgb,var(--rule) 55%,transparent) 27px,color-mix(in srgb,var(--rule) 55%,transparent) 28px);
+  background-attachment:local}
+.margin{position:fixed;top:0;bottom:0;left:10px;width:2px;background:var(--pen);opacity:.35;pointer-events:none}
+#app{max-width:720px;margin:0 auto;padding:16px 16px 140px 26px}
+h1,h2,h3{font-family:var(--display);line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(2.2rem,9vw,3.4rem);font-weight:800}
+h2{font-size:1.45rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:700}
+p{margin:0 0 .6em}
+.hand{font-family:var(--hand);font-weight:700;color:var(--pen);font-size:1.35rem;line-height:1.15}
+.small{font-size:.86rem;color:var(--ink2)}
+.eyebrow{font:600 .74rem/1 var(--body);letter-spacing:.09em;text-transform:uppercase;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:14px;margin:0 0 12px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+button{font:600 .95rem var(--body);cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:12px 18px;min-height:44px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.hi{background:var(--hi);color:var(--hi-ink);box-shadow:0 0 0 1.5px var(--hi-ink) inset}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.chip{display:inline-block;font:600 .78rem/1 var(--body);padding:4px 7px;border-radius:3px;border:1px solid var(--rule);background:var(--paper);white-space:nowrap}
+.chip.up{color:var(--good);border-color:currentColor}
+.chip.down{color:var(--bad);border-color:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+
+/* dashboard */
+.dash{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink);margin:0 -16px 14px -26px;padding:8px 16px 8px 26px}
+.dash-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.dash-top b{font-family:var(--display);font-size:1rem}
+.meters{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 14px}
+@media(min-width:560px){.meters{grid-template-columns:repeat(4,1fr)}}
+.meter{font-size:.76rem;min-width:0}
+.meter .lab{display:flex;justify-content:space-between;gap:4px;font-weight:600}
+.meter .lab span:last-child{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:500}
+.track{height:7px;border:1.5px solid var(--ink);border-radius:2px;background:var(--card);overflow:hidden;position:relative}
+.fill{height:100%;background:var(--hi);transition:width .5s}
+.fill.low{background:var(--pen)}
+.track.unk{border-style:dashed;border-color:var(--ink2)}
+.sectitle{display:flex;align-items:baseline;gap:8px;margin:22px 0 8px}
+.sectitle .n{font:800 1.5rem var(--display);color:var(--pen)}
+
+/* options */
+.opt{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1.5px solid var(--rule);border-radius:6px;padding:10px 12px;cursor:pointer}
+.opt input{margin-top:4px;accent-color:var(--ink);width:18px;height:18px;flex:none}
+.opt.on{border-color:var(--ink);box-shadow:inset 5px 0 0 var(--hi)}
+.opt.off{opacity:.55}
+.opt .t{font-weight:600}
+.opt .d{font-size:.86rem;color:var(--ink2)}
+.opt .eff{font-size:.78rem;margin-top:3px;color:var(--ink)}
+.opt .eff i{font-style:normal;font-weight:600}
+.cost{margin-left:auto;font:600 .78rem var(--body);white-space:nowrap;color:var(--ink2);padding-left:6px;text-align:right}
+select{width:100%;font:500 1rem var(--body);padding:11px;border:1.5px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);min-height:44px}
+.slot{margin-bottom:12px}
+.slot .hd{font-weight:600;margin-bottom:4px}
+.warn{color:var(--warn);font-weight:600;font-size:.86rem}
+
+/* sticky budget */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom)) 26px;z-index:6}
+.bar-in{max-width:720px;margin:0 auto}
+.seg{display:flex;height:16px;border:1.5px solid var(--ink);border-radius:2px;overflow:hidden;background:var(--card)}
+.seg i{display:block;height:100%}
+.s-fixed{background:var(--ink2)} .s-mark{background:#7d6bb0} .s-ev{background:#c98a2b} .s-prep{background:var(--blue)} .s-life{background:var(--hi)} .s-ot{background:var(--pen)}
+.legend{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:.72rem;margin:5px 0 8px}
+.legend span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:4px;border:1px solid var(--ink);vertical-align:-1px}
+.legend .s-fixed::before{background:var(--ink2)} .legend .s-mark::before{background:#7d6bb0} .legend .s-ev::before{background:#c98a2b}
+.legend .s-prep::before{background:var(--blue)} .legend .s-life::before{background:var(--hi)} .legend .s-ot::before{background:var(--pen)}
+
+/* lesson log */
+.item{border-left:4px solid var(--ink);padding:2px 0 2px 12px;margin:0 0 16px}
+.item .tag{font:600 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.line{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:.93rem}
+.line .mark{flex:none;width:18px;font-weight:700}
+.line.good .mark{color:var(--good)} .line.bad .mark{color:var(--bad)}
+.line .chips{margin-top:3px}
+.signal{font-family:var(--hand);font-size:1.3rem;font-weight:500;line-height:1.2;margin:2px 0;color:var(--blue)}
+.note{border:1.5px dashed var(--ink2);border-radius:4px;padding:10px 12px;margin:8px 0;font-size:.88rem}
+.verdict{font:800 clamp(1.8rem,7vw,2.6rem) var(--display);line-height:1.05}
+.pass{color:var(--good)} .fail{color:var(--bad)}
+table.crit{width:100%;border-collapse:collapse;font-size:.92rem}
+table.crit td{padding:7px 4px;border-bottom:1px solid var(--rule)}
+table.crit td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.stamp{display:inline-block;transform:rotate(-4deg);border:3px solid currentColor;padding:2px 12px;font:800 1.1rem var(--display);letter-spacing:.06em;text-transform:uppercase}
+.quote{border-left:4px solid var(--hi);background:var(--card);padding:8px 12px;margin:8px 0;border-radius:0 4px 4px 0}
+.quote .who{font:600 .72rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);display:block;margin-bottom:2px}
+.quote .hand{font-size:1.3rem}
+.rating{display:inline-block;border:2px solid var(--ink);padding:1px 9px;font:700 .85rem var(--display);letter-spacing:.05em;text-transform:uppercase;border-radius:3px}
+.tagline{font-family:var(--hand);font-size:1.5rem;color:var(--pen);line-height:1.15;margin:4px 0 0}
+.classcard{width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:14px;margin:0 0 12px;display:block}
+.classcard:hover{box-shadow:inset 5px 0 0 var(--hi)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="margin" aria-hidden="true"></div>
+<div id="app"></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+'use strict';
+const E=window.Engine, app=document.getElementById('app');
+const ORDER=['i','r','k','t','v'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=x=>(Math.round(x*10)/10).toFixed(1);
+const sgn=x=>(x>0?'+':'')+fmt(x);
+const PROMPTS={scaffolding:'Was every task pitched so everyone could start?',slides:'Whose words were on the board: yours or the publisher’s?',cogload:'How long did pupils sit with one kind of input?',situational:'Fun is not the same as learning. What did pupils take away?',discussion:'What did pupils already know when you asked them to talk?',participation:'Who spoke, and who stayed silent?',media:'What was the task while they watched?',sourcing:'Did pupils see who made the source, and why?',feedback:'What did your marking tell pupils to do next?',roleplay:'What evidence stood behind the lines they spoke?',assessment:'What can this check show you, and what can it not?',homework:'What does this homework tell pupils history is?',project:'Could every pupil do this at home?',novelty:'What changed from last week?',retrieval:'Did that help pupils remember, or just keep them busy?',tech:'What was your plan B?',roadmap:'Who benefits from knowing the plan, and who does it bore?',unprepared:'Pupils notice when the plan is thin.'};
+
+let ui={screen:'title',S:null,plan:null,rep:null,copied:false};
+const SAVE_KEY='placement-weeks-save-v1';
+function loadSave(){ try{ const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return d&&d.S&&d.screen&&d.screen!=='title'?d:null; }catch(e){ return null; } }
+function writeSave(){ try{ if(ui.S&&ui.screen!=='title') localStorage.setItem(SAVE_KEY,JSON.stringify({screen:ui.screen,S:ui.S,plan:ui.plan,rep:ui.rep})); }catch(e){} }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function newPlan(){return {prep:[],opening:null,slots:[null,null,null],homework:null,feedback:'answers',post:null};}
+
+/* ---------- small views ---------- */
+function meter(label,val,opts){
+  opts=opts||{};
+  if(val==null) return '<div class="meter"><div class="lab"><span>'+label+'</span><span>?</span></div><div class="track unk"></div></div>';
+  const low=opts.low&&val<=2.5;
+  return '<div class="meter"><div class="lab"><span>'+label+'</span><span>'+(opts.approx?'~':'')+fmt(val)+(opts.sub?' · '+opts.sub:'')+'</span></div><div class="track" role="img" aria-label="'+label+' '+fmt(val)+' of 10"><div class="fill'+(low?' low':'')+'" style="width:'+Math.max(2,val*10)+'%"></div></div></div>';
+}
+function dash(){
+  const S=ui.S; if(!S) return '';
+  const wk=E.WEEKS[S.week-1];
+  let h='<div class="dash"><div class="dash-top"><b>Week '+S.week+' of 4 · '+esc(wk.title)+'</b><span class="small">'+esc(E.CLASSES[S.classId].name)+'</span></div><div class="meters">';
+  h+=meter('Interest',S.cls.i)+meter('Rapport',S.cls.r);
+  ['k','t','v'].forEach(v=>{const kn=S.known[v]; h+=kn?meter(E.LABEL[v],kn.val,{approx:!kn.exact,sub:'wk'+kn.week}):meter(E.LABEL[v],null);});
+  h+=meter('Energy',S.res.energy,{low:true})+meter('Passion',S.res.passion,{low:true});
+  h+='</div></div>';
+  return h;
+}
+function arrows(d){
+  return ORDER.filter(v=>d[v]).map(v=>'<span><i>'+E.LABEL[v]+'</i> '+(d[v]>0?'▲'.repeat(Math.min(3,Math.round(d[v]))):'▼'.repeat(Math.min(3,Math.round(-d[v]))))+'</span>').join(' · ');
+}
+function chips(d){
+  const c=ORDER.filter(v=>d&&d[v]).map(v=>'<span class="chip '+(d[v]>0?'up':'down')+'">'+sgn(d[v])+' '+E.LABEL[v]+'</span>');
+  return c.length?'<div class="chips">'+c.join('')+'</div>':'';
+}
+function costText(o){
+  const a=[]; if(o.prep) a.push('prep '+o.prep); if(o.energy>=1) a.push('tiring'); if(o.mark) a.push('mark '+o.mark);
+  return a.join(' · ');
+}
+
+/* ---------- screens ---------- */
+function title(){
+  let h='<div class="stack" style="margin-top:12px"><div><div class="eyebrow">A teaching placement simulator</div><h1>Placement Weeks</h1></div>';
+  h+='<p style="font-size:1.1rem">Four weeks. One unit on the Columbian Exchange. You are the trainee, and every choice costs something. At the end, your mentor, your pupils and your colleagues tell you what kind of teacher you were.</p>';
+  h+='<div class="card"><h3>How it works</h3><ul style="padding-left:1.1em;margin:.5em 0 0"><li>Each week has <b>14 time blocks</b>. The lesson and school admin take some. You spend the rest on preparation, or on a life.</li><li>You choose how to prepare, how to open, three things to do in the lesson, and what to set afterwards.</li><li>You can see how interested the class is. <b>Knowledge, thinking and relevance stay hidden</b> until you check them.</li><li>Your own energy and passion matter. Run either to zero and the placement ends.</li><li>To pass, pupils need <b>knowledge ≥ '+E.FLOOR.k+'</b> and <b>historical thinking ≥ '+E.FLOOR.t+'</b> by the end, and you need to still be standing.</li></ul></div>';
+  const sv=loadSave();
+  if(sv){ const sc=sv.S, wk=E.WEEKS[sc.week-1]; h+='<div class="card" style="border-color:var(--ink)"><div class="eyebrow">Saved placement</div><p style="margin:4px 0 10px">'+(sc.finished?'Finished · ':'')+esc(E.CLASSES[sc.classId].name)+' · Week '+sc.week+' of 4 · '+esc(wk.title)+'</p><div class="row"><button class="btn hi" data-act="continue">Continue</button><button class="btn ghost" data-act="discard">Discard</button></div></div>'; }
+  h+='<h2 style="margin-top:6px">'+(sv?'Or start a new placement':'Which class are you given?')+'</h2><div class="small" style="margin-top:-6px">There is no best one. Each class makes different things hard.</div>';
+  Object.keys(E.CLASSES).forEach(id=>{
+    const c=E.CLASSES[id];
+    h+='<button class="classcard" data-act="start" data-id="'+id+'"><div class="eyebrow">'+c.size+' pupils</div><h3 style="margin:2px 0 4px">'+esc(c.name)+'</h3><p style="margin:0">'+esc(c.blurb)+'</p></button>';
+  });
+  h+='<p class="small">The numbers are simplified for play. Effects are inspired by research on teaching, but they are not measurements.</p></div>';
+  return h;
+}
+
+function brief(){
+  const S=ui.S, wk=E.WEEKS[S.week-1];
+  let h=dash()+'<div class="stack"><div><div class="eyebrow">Lesson '+S.week+' · '+esc(wk.type)+'</div><h2>'+esc(wk.title)+'</h2><div class="small">'+esc(wk.sub)+'</div></div>';
+  h+='<div class="card"><p>'+esc(wk.brief)+'</p>';
+  if(S.week===1) h+='<p class="hand">Mentor: “You’ll learn who is in the room by teaching them. Watch carefully.”</p>';
+  else h+='<p class="hand">Mentor: “'+(S.cls.i<4?'They looked tired last time. ':'')+'Keep an eye on what they actually took in.”</p>';
+  h+='</div>';
+  if(S.carry.marking>0) h+='<div class="card"><b>Marking from last week: '+fmt(S.carry.marking)+' blocks.</b> <span class="small">These come off this week’s time.</span></div>';
+  if(S.weekEvents.length){
+    h+='<h3>This week at school</h3>';
+    S.weekEvents.forEach(id=>{
+      const e=E.EVENTS[id], chosen=S.eventChoices[id];
+      h+='<div class="card"><div class="eyebrow">'+esc(e.tag)+'</div><h3 style="margin:2px 0 6px">'+esc(e.title)+'</h3><p>'+esc(e.text)+'</p>';
+      if(e.options.length===1) h+='<div class="small">'+(e.options[0].blocks?('Costs '+e.options[0].blocks+' blocks.'):'No time cost.')+'</div>'+(e.mandatory?'<div class="small"><b>Required.</b> '+esc(e.options[0].label)+'.</div>':'');
+      else e.options.forEach(o=>{
+        h+='<label class="opt'+(chosen===o.id?' on':'')+'" style="margin-top:6px"><input type="radio" name="ev-'+id+'" data-ev="'+id+'" value="'+o.id+'"'+(chosen===o.id?' checked':'')+'><div><div class="t">'+esc(o.label)+'</div><div class="d">'+(o.blocks?o.blocks+' blocks':'No time')+'</div></div></label>';
+      });
+      h+='</div>';
+    });
+  }
+  const ready=S.weekEvents.every(id=>S.eventChoices[id]);
+  h+='<button class="btn hi" data-act="toplan"'+(ready?'':' disabled')+'>Plan the lesson</button>'+(ready?'':'<div class="small">Respond to each item above first.</div>')+'</div>';
+  return h;
+}
+
+function optCard(o,type,name,checked,disabled,extra){
+  const eff=arrows(o.d);
+  return '<label class="opt'+(checked?' on':'')+(disabled?' off':'')+'"><input type="'+type+'" name="'+name+'" data-'+extra.k+'="'+extra.v+'" value="'+extra.v+'"'+(checked?' checked':'')+(disabled?' disabled':'')+'><div style="flex:1"><div class="t">'+esc(o.name)+'</div><div class="d">'+esc(o.blurb)+'</div>'+(eff?'<div class="eff">'+eff+'</div>':'')+(disabled?'<div class="warn">Needs a source pack or web slides</div>':'')+'</div><div class="cost">'+costText(o)+'</div></label>';
+}
+
+function plan(){
+  const S=ui.S, p=ui.plan, O=E.OPTIONS, wk=E.WEEKS[S.week-1];
+  const has=a=>p.prep.indexOf(a)>=0, srcOK=has('sources')||has('slides_web');
+  let h=dash()+'<div class="stack"><div><div class="eyebrow">Lesson '+S.week+' · '+esc(wk.type)+'</div><h2>'+esc(wk.title)+'</h2></div>';
+
+  h+='<div class="sectitle"><span class="n">1</span><h3>Prepare</h3></div><div class="small">Choose any. Each takes blocks from your week. With nothing at all, you walk in unprepared.</div>';
+  Object.keys(E.ASSETS).forEach(id=>{
+    const a=E.ASSETS[id], on=has(id);
+    h+='<label class="opt'+(on?' on':'')+'"><input type="checkbox" data-asset="'+id+'"'+(on?' checked':'')+'><div style="flex:1"><div class="t">'+esc(a.name)+'</div><div class="d">'+esc(a.blurb)+'</div></div><div class="cost">'+a.cost+' blocks</div></label>';
+  });
+
+  h+='<div class="sectitle"><span class="n">2</span><h3>Open the lesson</h3></div>';
+  ['question','story','straight'].forEach(id=>{ h+=optCard(Object.assign({},O[id],{blurb:E.openingText(S.week,id)}),'radio','opening',p.opening===id,false,{k:'opening',v:id}); });
+
+  h+='<div class="sectitle"><span class="n">3</span><h3>Three lesson slots</h3></div><div class="small">Activities and in-lesson checks share these slots. Doing the same thing twice weakens it.</div>';
+  for(let i=0;i<3;i++){
+    const cur=p.slots[i];
+    let sel='<option value="">Choose…</option><optgroup label="Activities">';
+    E.SLOT_IDS.filter(id=>!O[id].assess).forEach(id=>{ sel+='<option value="'+id+'"'+(cur===id?' selected':'')+(O[id].requires&&!srcOK?' disabled':'')+'>'+esc(O[id].name)+(O[id].requires&&!srcOK?' (needs sources)':'')+'</option>'; });
+    sel+='</optgroup><optgroup label="Checks on learning">';
+    E.SLOT_IDS.filter(id=>O[id].assess).forEach(id=>{ sel+='<option value="'+id+'"'+(cur===id?' selected':'')+'>'+esc(O[id].name)+'</option>'; });
+    sel+='</optgroup>';
+    h+='<div class="slot"><div class="hd">Slot '+(i+1)+'</div><select data-slot="'+i+'" aria-label="Slot '+(i+1)+'">'+sel+'</select>'+(cur?'<div class="small" style="margin-top:4px">'+esc(O[cur].blurb)+'</div><div class="eff small">'+arrows(O[cur].d)+(costText(O[cur])?' · '+costText(O[cur]):'')+'</div>':'')+'</div>';
+  }
+
+  h+='<div class="sectitle"><span class="n">4</span><h3>After the lesson</h3></div><div class="eyebrow" style="margin-bottom:6px">Homework</div>';
+  h+='<label class="opt'+(p.homework===null?' on':'')+'"><input type="radio" name="hw" data-hw="" value=""'+(p.homework===null?' checked':'')+'><div style="flex:1"><div class="t">No homework</div><div class="d">Nothing to mark. Pupils get a rest.</div></div></label>';
+  ['recall','sourceq','essay','project'].forEach(id=>{ h+=optCard(O[id],'radio','hw',p.homework===id,!!(O[id].requires&&!srcOK),{k:'hw',v:id}); });
+  if(p.homework&&O[p.homework].feedbackCost){
+    h+='<div class="card"><div class="t" style="font-weight:600">How will you mark it?</div>'+
+      '<label class="opt'+(p.feedback==='answers'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="answers" value="answers"'+(p.feedback==='answers'?' checked':'')+'><div><div class="t">Score and model answer</div><div class="d">Quick.</div></div></label>'+
+      '<label class="opt'+(p.feedback==='comments'?' on':'')+'" style="margin-top:6px"><input type="radio" name="fb" data-fb="comments" value="comments"'+(p.feedback==='comments'?' checked':'')+'><div><div class="t">Written comments</div><div class="d">+'+O[p.homework].feedbackCost+' marking block next week.</div></div></label></div>';
+  }
+  h+='<div class="eyebrow" style="margin:10px 0 6px">Assessment</div>';
+  h+='<label class="opt'+(p.post?' on':'')+'"><input type="checkbox" data-post="essay_test"'+(p.post?' checked':'')+'><div style="flex:1"><div class="t">'+esc(O.essay_test.name)+'</div><div class="d">'+esc(O.essay_test.blurb)+'</div><div class="eff">'+arrows(O.essay_test.d)+'</div></div><div class="cost">'+costText(O.essay_test)+'</div></label>';
+  h+='</div>';
+  return h+budgetBar();
+}
+
+function budgetBar(){
+  const S=ui.S,p=ui.plan,v=E.validate(S,p),b=v.budget;
+  const used=b.lesson+b.admin+b.marking+b.events+b.prep+b.life; const denom=Math.max(14,used);
+  const w=x=>(100*x/(denom+b.overtime*0)).toFixed(2)+'%';
+  const segs=[['s-fixed',b.lesson+b.admin],['s-mark',b.marking],['s-ev',b.events],['s-prep',Math.min(b.prep,b.free)],['s-life',b.life],['s-ot',b.overtime]];
+  const total=segs.reduce((a,s)=>a+s[1],0)||1;
+  let h='<div class="bar"><div class="bar-in"><div class="seg" role="img" aria-label="Time this week">'+segs.map(s=>'<i class="'+s[0]+'" style="width:'+(100*s[1]/total).toFixed(2)+'%"></i>').join('')+'</div>';
+  h+='<div class="legend"><span class="s-fixed">Lesson + admin '+fmt(b.lesson+b.admin)+'</span>'+(b.marking?'<span class="s-mark">Marking '+fmt(b.marking)+'</span>':'')+(b.events?'<span class="s-ev">School '+fmt(b.events)+'</span>':'')+'<span class="s-prep">Prep '+fmt(b.prep)+' of '+fmt(b.free)+' free</span><span class="s-life">Life '+fmt(b.life)+'</span>'+(b.overtime?'<span class="s-ot">Overtime '+fmt(b.overtime)+'</span>':'')+'</div>';
+  const msg=v.ok?(b.overtime>0?'<span class="warn">Overtime drains energy and passion.</span>':'<span class="small">Marking next week: '+fmt(b.markNext)+' blocks.</span>'):'<span class="small">'+esc(v.errs[0])+'</span>';
+  h+='<div class="row between"><div style="flex:1;min-width:0">'+msg+'</div><button class="btn hi" data-act="teach"'+(v.ok?'':' disabled')+'>Teach the lesson</button></div></div></div>';
+  return h;
+}
+
+function lessonView(){
+  const S=ui.S, rep=ui.rep, wk=E.WEEKS[S.week-1];
+  let h=dash()+'<div class="stack"><div><div class="eyebrow">Lesson '+S.week+' · what happened</div><h2>'+esc(wk.title)+'</h2></div>';
+  if(rep.eventLines.length){
+    h+='<div class="card"><div class="eyebrow">School this week</div>';
+    rep.eventLines.forEach(e=>{ h+='<div class="line"><span class="mark">•</span><div><b>'+esc(e.title)+'.</b> '+esc(e.result)+chips(e.d)+'</div></div>'; });
+    h+='</div>';
+  }
+  if(rep.unpreparedHit) h+='<div class="card"><div class="line bad"><span class="mark">✗</span><div>You went in without preparing. Pupils noticed.'+chips({r:-1})+'</div></div></div>';
+  const tags={opening:'Opening',slot:'Slot',homework:'Homework',post:'Assessment'}; let slotN=0;
+  rep.items.forEach(it=>{
+    const tag=it.cat==='slot'?'Slot '+(++slotN):tags[it.cat];
+    h+='<div class="item"><div class="tag">'+tag+(it.repeated?' · repeated, weaker':'')+'</div><h3>'+esc(it.name)+'</h3>'+chips(it.base);
+    it.lines.forEach(l=>{ h+='<div class="line '+l.tone+'"><span class="mark">'+(l.tone==='good'?'✓':l.tone==='bad'?'✗':'·')+'</span><div>'+esc(l.text)+chips(l.d)+'</div></div>'; });
+    h+='</div>';
+  });
+  if(rep.presentBonus) h+='<div class="card"><div class="line good"><span class="mark">✓</span><div>Pupils present their projects, and the room warms up.'+chips({r:rep.presentBonus})+'</div></div></div>';
+  if(rep.signals.length){ h+='<div class="card"><div class="eyebrow">What you noticed in the room</div>'+rep.signals.map(s=>'<div class="signal">'+esc(s)+'</div>').join('')+'</div>'; }
+  if(rep.reveals.length){ h+='<div class="card"><div class="eyebrow">What your checks showed</div>'+rep.reveals.map(r=>'<div class="line"><span class="mark">▸</span><div>'+E.LABEL[r.v]+': <b>'+(r.exact?'':'about ')+fmt(r.val)+'</b> out of 10'+(r.exact?'':' <span class="small">(a rough read)</span>')+'</div></div>').join('')+'</div>'; }
+  h+='<button class="btn hi" data-act="tosummary">See my week</button></div>';
+  return h;
+}
+
+function summary(){
+  const S=ui.S, rep=ui.rep, bef=rep.before, aft=rep.after;
+  let h=dash()+'<div class="stack"><div><div class="eyebrow">End of week '+S.week+'</div><h2>How the week went</h2></div>';
+  h+='<div class="card"><div class="eyebrow">The class you can see</div>';
+  ['i','r'].forEach(v=>{ const d=aft[v]-bef[v]; h+='<div class="line"><span class="mark">▸</span><div>'+E.LABEL[v]+': '+fmt(bef[v])+' → <b>'+fmt(aft[v])+'</b> '+chips({[v]:r1(d)})+'</div></div>'; });
+  h+='<div class="small">Knowledge, thinking and relevance moved too. You only know what your checks showed.</div></div>';
+  h+='<div class="card"><div class="eyebrow">You</div>'+
+    '<div class="line"><span class="mark">▸</span><div>Energy <b>'+fmt(rep.res.energy)+'</b> ('+sgn(rep.resDelta.energy)+')</div></div>'+
+    '<div class="line"><span class="mark">▸</span><div>Passion <b>'+fmt(rep.res.passion)+'</b> ('+sgn(rep.resDelta.passion)+')</div></div>'+
+    '<div class="line"><span class="mark">▸</span><div>Skill <b>'+fmt(rep.res.skill)+'</b> ('+sgn(rep.resDelta.skill)+')</div></div>'+
+    '<div class="small">Life blocks this week: '+fmt(rep.budget.life)+(rep.budget.overtime?' · Overtime: '+fmt(rep.budget.overtime):'')+'</div></div>';
+  // mentor note
+  let prompt=null; rep.items.forEach(it=>it.lines.forEach(l=>{ if(!prompt&&l.tone==='bad'&&l.note&&PROMPTS[l.note]) prompt=PROMPTS[l.note]; }));
+  if(!prompt&&rep.budget.overtime>0) prompt='You cannot pour from an empty cup. What can wait?';
+  if(!prompt) prompt='A solid week. What would you change if you taught it again?';
+  let obs=''; if(rep.observation===1) obs='Your mentor watched the lesson and left pleased. '; else if(rep.observation===-1) obs='Your mentor watched the lesson and had concerns. ';
+  h+='<div class="card"><div class="eyebrow">Mentor’s note</div><p class="hand">'+esc(obs+prompt)+'</p></div>';
+  if(rep.burnout){ h+='<div class="card" style="border-color:var(--pen)"><h3 class="fail">The placement ends here</h3><p>'+(rep.burnout==='energy'?'You ran out of energy.':'You lost your passion for it.')+' Your mentor sends you home to rest. This happens to real teachers, and far too often in the first years.</p></div>'; }
+  const last=(S.week>=4||S.burnout);
+  h+='<button class="btn hi" data-act="next">'+(last?'See the verdict':'On to week '+(S.week+1))+'</button></div>';
+  return h;
+}
+const r1=x=>Math.round(x*10)/10;
+
+function quote(who,text){ return '<div class="quote"><span class="who">'+esc(who)+'</span>'+esc(text)+'</div>'; }
+function final(){
+  const S=ui.S, R=E.report(S);
+  let h='<div class="stack" style="margin-top:12px"><div class="eyebrow">Placement report · '+esc(E.CLASSES[S.classId].name)+'</div>';
+  if(R.status==='ended') h+='<div class="verdict fail" style="font-size:1.3rem">Placement ended early.</div>';
+  h+='<div class="verdict">You were: '+esc(R.head.name)+'</div><div class="tagline">'+esc(R.head.tag)+'</div>';
+  h+='<div><span class="stamp '+(R.status==='passed'?'pass':'fail')+'">'+(R.status==='passed'?'Passed':R.status==='ended'?'Incomplete':'Not yet')+'</span></div>';
+  h+='<div class="card"><div class="eyebrow">Your teaching style</div><div class="meters" style="grid-template-columns:1fr;margin-top:8px">'+R.blend.map(b=>'<div class="meter"><div class="lab"><span>'+esc(b.name)+'</span><span>'+b.pct+'%</span></div><div class="track"><div class="fill" style="width:'+Math.max(2,b.pct)+'%"></div></div></div>').join('')+'</div><div class="small" style="margin-top:6px">Style describes how you taught, not how well. Pass or fail is separate.</div></div>';
+  h+='<div class="card"><div class="eyebrow">Pass line</div><table class="crit"><tbody>'+R.rows.map(r=>'<tr><td>'+(r.ok?'✓':'✗')+' '+esc(r.label)+'</td><td>'+fmt(r.actual)+' / '+r.target+'</td></tr>').join('')+'<tr><td>'+(S.burnout?'✗':'✓')+' Still standing (energy and passion above zero)</td><td>'+fmt(S.res.energy)+' · '+fmt(S.res.passion)+'</td></tr></tbody></table></div>';
+  h+='<h2 style="margin-top:8px">What they say about you</h2>';
+  h+='<div class="card"><div class="row between"><div class="eyebrow">Your mentor</div><span class="rating">'+esc(R.rating)+'</span></div>'+R.mentor.map((m,i)=>i===0?'<div class="quote"><span class="hand">“'+esc(m)+'”</span></div>':'<div class="line"><span class="mark">▸</span><div>'+esc(m)+'</div></div>').join('')+'</div>';
+  h+='<div class="card"><div class="eyebrow">Your pupils</div>'+R.pupils.map(p=>quote(p.who,'“'+p.text+'”')).join('')+'</div>';
+  h+='<div class="card"><div class="eyebrow">Your colleagues</div>'+R.colleagues.map((c,i)=>quote(i===0?'In the staffroom':'Also heard',(i===0?'“'+c+'”':c))).join('')+'</div>';
+  h+='<div class="note"><b>Your blind spot.</b> '+esc(R.blind)+'</div>';
+  h+='<div class="card"><div class="eyebrow">The class, truly</div><div class="meters">'+E.VARS.map(v=>meter(E.LABEL[v],S.cls[v])).join('')+'</div><div class="small" style="margin-top:6px">These are the real values. During the placement you could only see some of them.</div></div>';
+  h+='<h2 style="margin-top:8px">Your four weeks</h2>';
+  S.history.forEach(rep=>{
+    const wk=E.WEEKS[rep.week-1], pl=rep.plan;
+    const names=[pl.opening].concat(pl.slots).filter(Boolean).map(id=>E.OPTIONS[id].name);
+    const best=[],worst=[];
+    rep.items.forEach(it=>it.lines.forEach(l=>{ if(l.tone==='good') best.push(l.text); if(l.tone==='bad') worst.push(l.text); }));
+    h+='<div class="card"><div class="eyebrow">Week '+rep.week+' · '+esc(wk.title)+'</div><p style="margin:4px 0">'+names.map(esc).join(' → ')+(pl.homework?' · HW: '+esc(E.OPTIONS[pl.homework].name):'')+(pl.post?' · '+esc(E.OPTIONS[pl.post].name):'')+'</p>'+
+      '<div class="small">Prep: '+(pl.prep.length?pl.prep.map(a=>esc(E.ASSETS[a].name)).join('; '):'none')+'</div>'+
+      '<div class="small">Life '+fmt(rep.budget.life)+' · Overtime '+fmt(rep.budget.overtime)+'</div>'+
+      (best.length?'<div class="line good" style="margin-top:6px"><span class="mark">✓</span><div>'+esc(best[0])+'</div></div>':'')+
+      (worst.length?'<div class="line bad"><span class="mark">✗</span><div>'+esc(worst[0])+'</div></div>':'')+'</div>';
+  });
+  const keys=Object.keys(S.notes).filter(k=>E.NOTES[k]);
+  if(keys.length){
+    h+='<h2 style="margin-top:8px">What the research says</h2><div class="small">Each of these came up in your placement.</div>';
+    keys.forEach(k=>{ h+='<div class="note">'+esc(E.NOTES[k])+'<div class="small" style="margin-top:4px">Seen in week '+Array.from(new Set(S.notes[k])).join(', ')+'</div></div>'; });
+  }
+  h+='<div class="row"><button class="btn hi" data-act="again">Try another class</button><button class="btn ghost" data-act="copy">'+(ui.copied?'Copied':'Copy my result')+'</button></div>';
+  h+='<p class="small">The numbers are simplified for play. Effects are inspired by research on teaching, but they are not measurements.</p></div>';
+  return h;
+}
+
+function view(){
+  switch(ui.screen){
+    case 'title': return title();
+    case 'brief': return brief();
+    case 'plan': return plan();
+    case 'lesson': return lessonView();
+    case 'summary': return summary();
+    case 'final': return final();
+  }
+}
+function render(top){
+  writeSave(); const y=window.scrollY; app.innerHTML=view(); window.scrollTo(0,top?0:y);
+  try{ window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(snap); }catch(e){}
+}
+function snap(){ return {screen:ui.screen,S:ui.S,plan:ui.plan,rep:ui.rep}; }
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  const t=e.target.closest('[data-act]'); if(!t||t.disabled) return;
+  const a=t.getAttribute('data-act'), S=ui.S;
+  if(a==='start'){ ui.S=E.createGame(t.getAttribute('data-id')); ui.plan=newPlan(); ui.screen='brief'; render(true); }
+  else if(a==='toplan'){ ui.plan=newPlan(); ui.screen='plan'; render(true); }
+  else if(a==='teach'){ try{ ui.rep=E.resolveWeek(S,ui.plan); ui.screen='lesson'; render(true); }catch(err){ console.log(err); } }
+  else if(a==='tosummary'){ ui.screen='summary'; render(true); }
+  else if(a==='next'){ E.advance(S); if(S.finished) ui.screen='final'; else { ui.screen='brief'; ui.plan=newPlan(); } render(true); }
+  else if(a==='continue'){ const d=loadSave(); if(d){ ui.screen=d.screen; ui.S=d.S; ui.plan=d.plan||newPlan(); ui.rep=d.rep; render(true); } }
+  else if(a==='discard'){ clearSave(); render(true); }
+  else if(a==='again'){ clearSave(); ui={screen:'title',S:null,plan:null,rep:null,copied:false}; render(true); }
+  else if(a==='copy'){
+    const R=E.report(S);
+    const txt='Placement Weeks · '+E.CLASSES[S.classId].name+'\nI was: '+R.head.name+' ('+R.head.tag+')\nStyle: '+R.blend.map(b=>b.pct+'% '+b.name).join(' · ')+' · '+(R.status==='passed'?'PASSED':R.status==='ended'?'ended early':'not yet')+'\n'+E.VARS.map(v=>E.LABEL[v]+' '+fmt(S.cls[v])).join(' · ')+'\nEnergy '+fmt(S.res.energy)+' · Passion '+fmt(S.res.passion)+' · Life blocks '+fmt(S.lifeTotal);
+    try{ navigator.clipboard.writeText(txt).then(function(){ ui.copied=true; render(); },function(){}); }catch(err){}
+  }
+});
+document.addEventListener('change',function(e){
+  const t=e.target, S=ui.S, p=ui.plan;
+  if(t.hasAttribute('data-ev')){ S.eventChoices[t.getAttribute('data-ev')]=t.value; render(); }
+  else if(t.hasAttribute('data-asset')){ const id=t.getAttribute('data-asset'), i=p.prep.indexOf(id); if(t.checked&&i<0) p.prep.push(id); if(!t.checked&&i>=0) p.prep.splice(i,1); cleanPlan(); render(); }
+  else if(t.hasAttribute('data-opening')){ p.opening=t.value; render(); }
+  else if(t.hasAttribute('data-slot')){ p.slots[+t.getAttribute('data-slot')]=t.value||null; render(); }
+  else if(t.hasAttribute('data-hw')){ p.homework=t.value||null; render(); }
+  else if(t.hasAttribute('data-fb')){ p.feedback=t.value; render(); }
+  else if(t.hasAttribute('data-post')){ p.post=t.checked?'essay_test':null; render(); }
+});
+function cleanPlan(){
+  const p=ui.plan, ok=p.prep.indexOf('sources')>=0||p.prep.indexOf('slides_web')>=0, O=E.OPTIONS;
+  p.slots=p.slots.map(id=>(id&&O[id].requires&&!ok)?null:id);
+  if(p.homework&&O[p.homework].requires&&!ok) p.homework=null;
+}
+
+/* ---------- boot ---------- */
+function start(data){
+  if(data&&data.S){ ui.screen=data.screen; ui.S=data.S; ui.plan=data.plan; ui.rep=data.rep; }
+  render(true);
+}
+try{
+  if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.ready(start);
+  else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+}catch(e){ start({}); }
+})();
+</script>
+</body>
+</html>
